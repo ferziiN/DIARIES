@@ -1,0 +1,90 @@
+# ==============================================================================
+# DIARIES — Docker Compose (Ambiente de Desenvolvimento Local)
+#
+# Como usar (na raiz do projeto DIARIES):
+#   Subir em segundo plano:   docker compose up -d
+#   Ver status:               docker compose ps
+#   Ver logs em tempo real:   docker compose logs -f
+#   Parar mantendo os dados:  docker compose down
+#
+# Consulte docs/01-guia-docker.md para o guia completo de manutenção manual.
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Serviço 1: Banco de Dados PostgreSQL
+  # ----------------------------------------------------------------------------
+  postgres:
+    # Imagem oficial do PostgreSQL 16 baseada em Alpine Linux (muito leve: ~80 MB)
+    image: postgres:16-alpine
+
+    # Nome fixo e amigável para facilitar comandos manuais (ex: docker logs diaries-postgres)
+    container_name: diaries-postgres
+
+    # Reinicia automaticamente se der erro ou quando o Docker Desktop ligar,
+    # exceto se você parar manualmente com "docker compose down" ou "docker stop"
+    restart: unless-stopped
+
+    # Variáveis lidas automaticamente do arquivo ".env" na raiz do projeto.
+    # A sintaxe ${VAR:-padrao} usa o valor do .env ou o valor padrão caso não exista.
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-diaries_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-diaries_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque_esta_senha_local_123}
+      # Garante que datas e logs internos usem UTC (boa prática em sistemas globais)
+      TZ: UTC
+
+    # Mapeia porta da sua máquina (esquerda) -> porta interna do container (direita)
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+    # Volume nomeado: salva os dados do banco FORA do container.
+    # Assim, mesmo se você apagar/recriar o container, seus diários de teste não somem!
+    volumes:
+      - diaries_pg_data:/var/lib/postgresql/data
+
+    # Healthcheck: o Docker testa periodicamente se o PostgreSQL já está aceitando conexões.
+    # Nas próximas fases, a API só subirá depois que o banco responder "healthy".
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-diaries_user} -d ${POSTGRES_DB:-diaries_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    # Coloca o banco na rede privada do projeto
+    networks:
+      - diaries_network
+
+  # ----------------------------------------------------------------------------
+  # Serviço 2: Backend API (.NET) — Será ativado na Fase 1
+  # ----------------------------------------------------------------------------
+  # api:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   container_name: diaries-api
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - diaries_network
+
+  # ----------------------------------------------------------------------------
+  # Serviço 3: Frontend Web (Vue 3) — Será ativado na Fase 2
+  # ----------------------------------------------------------------------------
+
+# ==============================================================================
+# Volumes persistentes gerenciados pelo Docker
+# ==============================================================================
+volumes:
+  diaries_pg_data:
+    name: diaries_pg_data
+
+# ==============================================================================
+# Rede interna isolada (os containers se comunicam pelo nome do serviço, ex: "postgres")
+# ==============================================================================
+networks:
+  diaries_network:
+    name: diaries_network
+    driver: bridge

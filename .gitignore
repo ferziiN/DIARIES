@@ -1,0 +1,67 @@
+# ==============================================================================
+# DIARIES — .gitignore
+# Arquivos e pastas que NUNCA devem ser enviados ao repositório Git.
+# ==============================================================================
+
+# --- Segredos e Variáveis de Ambiente (CRÍTICO) ---
+.env
+.env.local
+.env.*.local
+*.pfx
+*.p12
+*.key
+*.pem
+*.keystore
+*.jks
+appsettings.Development.Local.json
+
+# --- .NET / C# ---
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+publish/
+
+# --- Node.js / Vue 3 / Vite ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Capacitor / Android ---
+web/android/app/build/
+web/android/.gradle/
+web/android/local.properties
+web/android/captures/
+web/android/.idea/
+*.apk
+*.aab
+
+# --- Docker ---
+# Volumes de dados locais caso sejam mapeados em pasta
+infra/data/
+
+# --- Sistemas Operacionais e IDEs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
