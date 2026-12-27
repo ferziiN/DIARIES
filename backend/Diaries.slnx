@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Diaries.Domain/Diaries.Domain.csproj" />
+    <Project Path="src/Diaries.Application/Diaries.Application.csproj" />
+    <Project Path="src/Diaries.Infrastructure/Diaries.Infrastructure.csproj" />
+    <Project Path="src/Diaries.API/Diaries.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Diaries.Tests/Diaries.Tests.csproj" />
+  </Folder>
+</Solution>

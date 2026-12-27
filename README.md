@@ -27,7 +27,8 @@ DIARIES/
 ├── .github/workflows/       # Pipelines automatizados (GitHub Actions)
 ├── docs/                    # Documentação técnica e guias didáticos (PT-BR)
 │   ├── 00-arquitetura.md    # Arquitetura, segurança (Locker) e decisões (ADRs)
-│   └── 01-guia-docker.md    # Manual prático de Docker para manutenção manual
+│   ├── 01-guia-docker.md    # Manual prático de Docker para manutenção manual
+│   └── 02-backend-fase1.md  # Documentação técnica da API .NET 11, criptografia e endpoints
 ├── infra/                   # Configurações de produção (futura VPS) e scripts SQL
 ├── backend/                 # Solution .NET (C#) — Clean Architecture + Testes
 ├── web/                     # Aplicação Vue 3 + TypeScript + Capacitor (Web e Android)
@@ -44,11 +45,12 @@ DIARIES/
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Suba o banco de dados PostgreSQL via Docker:
+2. Suba o banco de dados PostgreSQL e a API .NET 11 via Docker:
    ```powershell
-   docker compose up -d
+   docker compose up -d --build
    ```
-3. Consulte o guia completo de comandos e manutenção manual em [`docs/01-guia-docker.md`](docs/01-guia-docker.md).
+3. Acesse a documentação interativa da API em `http://localhost:5080/scalar/v1` e o healthcheck em `http://localhost:5080/health`.
+4. Consulte os guias completos em [`docs/01-guia-docker.md`](docs/01-guia-docker.md) e [`docs/02-backend-fase1.md`](docs/02-backend-fase1.md).
 
 ---
 

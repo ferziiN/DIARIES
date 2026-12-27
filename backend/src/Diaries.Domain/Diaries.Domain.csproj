@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Diaries.Domain</RootNamespace>
+    <AssemblyName>Diaries.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>

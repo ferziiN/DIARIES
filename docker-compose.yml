@@ -2,7 +2,8 @@
 # DIARIES — Docker Compose (Ambiente de Desenvolvimento Local)
 #
 # Como usar (na raiz do projeto DIARIES):
-#   Subir em segundo plano:   docker compose up -d
+#   Subir tudo (com build):   docker compose up -d --build
+#   Subir apenas o banco:     docker compose up -d postgres
 #   Ver status:               docker compose ps
 #   Ver logs em tempo real:   docker compose logs -f
 #   Parar mantendo os dados:  docker compose down
@@ -44,7 +45,7 @@ services:
       - diaries_pg_data:/var/lib/postgresql/data
 
     # Healthcheck: o Docker testa periodicamente se o PostgreSQL já está aceitando conexões.
-    # Nas próximas fases, a API só subirá depois que o banco responder "healthy".
+    # A API só sobe depois que o banco responder "healthy".
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-diaries_user} -d ${POSTGRES_DB:-diaries_dev}"]
       interval: 10s
@@ -57,18 +58,35 @@ services:
       - diaries_network
 
   # ----------------------------------------------------------------------------
-  # Serviço 2: Backend API (.NET) — Será ativado na Fase 1
+  # Serviço 2: Backend API (.NET 11) — Fase 1 ativa
   # ----------------------------------------------------------------------------
-  # api:
-  #   build:
-  #     context: ./backend
-  #     dockerfile: Dockerfile
-  #   container_name: diaries-api
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   networks:
-  #     - diaries_network
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: diaries-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: 8080
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-diaries_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-diaries_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-Diaries.API}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-Diaries.Client}
+      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY}
+      # Aplica migrations do EF Core automaticamente ao subir o container em ambiente local
+      AUTO_MIGRATE: "true"
+    ports:
+      - "${API_PORT:-5080}:8080"
+    networks:
+      - diaries_network
 
   # ----------------------------------------------------------------------------
   # Serviço 3: Frontend Web (Vue 3) — Será ativado na Fase 2

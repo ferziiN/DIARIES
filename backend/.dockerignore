@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/TestResults/
+.env
+.env.*
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+tests/

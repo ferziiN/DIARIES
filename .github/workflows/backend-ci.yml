@@ -1,0 +1,35 @@
+name: Backend CI (.NET 11)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore backend/Diaries.slnx
+
+      - name: Build solution
+        run: dotnet build backend/Diaries.slnx --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test backend/Diaries.slnx --configuration Release --no-build --verbosity normal
